@@ -33,4 +33,5 @@ export type Rating = {
 
 export type WatchedMovie = Movie & {
   userRating: number;
+  countRatingDecisions?: number;
 };

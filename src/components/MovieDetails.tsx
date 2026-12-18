@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, CircleAlert, Film, Plus, Star } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Movie, WatchedMovie } from "../types/movies";
 import Loader from "./Loader";
 import StarRating from "./StarRating";
@@ -23,6 +23,14 @@ export default function MovieDetails({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [userRating, setUserRating] = useState(0);
+
+  const countRef = useRef(0);
+
+  useEffect(() => {
+    if (userRating) {
+      countRef.current += 1;
+    }
+  }, [userRating]);
 
   const watchedMovie = watched.find((movie) => movie.imdbID === selectedId);
 
@@ -110,6 +118,7 @@ export default function MovieDetails({
     const newWatchedMovie: WatchedMovie = {
       ...movie,
       userRating,
+      countRatingDecisions: countRef.current,
     };
 
     onAddWatched(newWatchedMovie);
