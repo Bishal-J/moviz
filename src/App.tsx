@@ -12,18 +12,17 @@ import WatchedMoviesList from "./components/WatchedMovieList";
 import MovieDetails from "./components/MovieDetails";
 import WatchedSummary from "./components/WatchedSummary";
 import { useMovies } from "./hooks/useMovies";
+import { useLocalStorageState } from "./hooks/useLocalStorageState";
 
 export default function App() {
   const [query, setQuery] = useState("kung");
   const [selectedId, setSelectedId] = useState<null | string>(null);
 
   const { movies, isLoading, error } = useMovies(query);
-
-  // const [watched, setWatched] = useState<WatchedMovie[] | []>([]);
-  const [watched, setWatched] = useState<WatchedMovie[] | []>(function () {
-    const storedValue = localStorage.getItem("watched");
-    return storedValue ? JSON.parse(storedValue) : [];
-  });
+  const [watched, setWatched] = useLocalStorageState<WatchedMovie[]>(
+    [],
+    "watched",
+  );
 
   function handleSelectMovie(id: string) {
     setSelectedId((selectedId) => (id === selectedId ? null : id));
