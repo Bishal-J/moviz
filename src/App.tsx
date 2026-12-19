@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Movie, WatchedMovie } from "./types/movies";
+import type { WatchedMovie } from "./types/movies";
 import Loader from "./components/Loader";
 import ErrorMessage from "./components/ErrorMessage";
 import NavBar from "./components/Navbar";
@@ -11,15 +11,13 @@ import MovieList from "./components/MovieList";
 import WatchedMoviesList from "./components/WatchedMovieList";
 import MovieDetails from "./components/MovieDetails";
 import WatchedSummary from "./components/WatchedSummary";
-
-const KEY = "f84fc31d";
+import { useMovies } from "./hooks/useMovies";
 
 export default function App() {
-  const [movies, setMovies] = useState<Movie[] | []>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
   const [query, setQuery] = useState("kung");
   const [selectedId, setSelectedId] = useState<null | string>(null);
+
+  const { movies, isLoading, error } = useMovies(query);
 
   // const [watched, setWatched] = useState<WatchedMovie[] | []>([]);
   const [watched, setWatched] = useState<WatchedMovie[] | []>(function () {
@@ -50,60 +48,6 @@ export default function App() {
       localStorage.setItem("watched", JSON.stringify(watched));
     },
     [watched],
-  );
-
-  useEffect(
-    function () {
-      const controller = new AbortController();
-
-      async function fetchMovies() {
-        try {
-          setError("");
-          setIsLoading(true);
-          const res = await fetch(
-            `http://www.omdbapi.com/?apikey=${KEY}&s=${query}`,
-            {
-              signal: controller.signal,
-            },
-          );
-
-          if (!res.ok)
-            throw new Error("Something went wrong with fetching movies");
-
-          const data = await res.json();
-
-          if (data.Response === "False") throw new Error("Movie not found!");
-
-          setMovies(data.Search);
-          setError("");
-        } catch (error: unknown) {
-          if (error instanceof Error) {
-            if (error.name !== "AbortError") {
-              console.error(error.message);
-              setError(error.message);
-            }
-          } else {
-            console.error("An unexpected error occurred:", error);
-          }
-        } finally {
-          setIsLoading(false);
-        }
-      }
-
-      if (query.length < 3) {
-        setMovies([]);
-        setError("");
-        return;
-      }
-
-      handleCloseMovie();
-      fetchMovies();
-
-      return function () {
-        controller.abort();
-      };
-    },
-    [query],
   );
 
   return (
