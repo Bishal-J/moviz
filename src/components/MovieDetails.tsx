@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Movie, WatchedMovie } from "../types/movies";
 import Loader from "./Loader";
 import StarRating from "./StarRating";
+import { useKey } from "../hooks/useKey";
 
 interface MovieDetailsProps {
   selectedId: string;
@@ -36,19 +37,7 @@ export default function MovieDetails({
 
   const isWatched = Boolean(watchedMovie);
 
-  useEffect(function () {
-    const callback = function (event: KeyboardEvent) {
-      if (event.code === "Escape") {
-        onCloseMovie();
-      }
-    };
-
-    document.addEventListener("keydown", callback);
-
-    return function () {
-      document.removeEventListener("keydown", callback);
-    };
-  }, []);
+  useKey("Escape", onCloseMovie);
 
   useEffect(() => {
     const controller = new AbortController();

@@ -1,5 +1,6 @@
 import { Search as SearchIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useKey } from "../hooks/useKey";
 
 interface SearchProps {
   query: string;
@@ -9,19 +10,11 @@ interface SearchProps {
 export default function Search({ query, setQuery }: SearchProps) {
   const inputEl = useRef<HTMLInputElement | null>(null);
 
-  useEffect(function () {
-    function callback(event: KeyboardEvent) {
-      if (document.activeElement === inputEl.current) return;
-
-      if (event.code === "Enter") {
-        inputEl.current?.focus();
-        setQuery("");
-      }
-    }
-
-    document.addEventListener("keydown", callback);
-    return () => document.removeEventListener("keydown", callback);
-  }, []);
+  useKey("Enter", () => {
+    if (document.activeElement === inputEl.current) return;
+    inputEl.current?.focus();
+    setQuery("");
+  });
 
   return (
     <div className="group relative w-full sm:flex-1 md:max-w-2xl">
